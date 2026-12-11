@@ -7,7 +7,6 @@ import 'package:flutter_hbb/mobile/widgets/dialog.dart';
 import 'package:flutter_hbb/models/chat_model.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../common.dart';
 import '../../common/widgets/dialog.dart';
@@ -205,13 +204,13 @@ class _ServerPageState extends State<ServerPage> {
     return ChangeNotifierProvider.value(
         value: gFFI.serverModel,
         child: Consumer<ServerModel>(
-            builder: (context, serverModel, child) => SingleChildScrollView(
+            builder: (context, _, child) => SingleChildScrollView(
                   controller: gFFI.serverModel.controller,
                   child: Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
-                        HelpFixLiveSupportCard(serverModel: serverModel),
+                        const HelpFixLiveSupportCard(),
                         buildPresetPasswordWarningMobile(),
                         if (!gFFI.serverModel.isStart)
                           ServiceNotRunningNotification(),
@@ -226,20 +225,10 @@ class _ServerPageState extends State<ServerPage> {
 }
 
 class HelpFixLiveSupportCard extends StatelessWidget {
-  final ServerModel serverModel;
-
-  const HelpFixLiveSupportCard({Key? key, required this.serverModel})
-      : super(key: key);
+  const HelpFixLiveSupportCard({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final deviceId = serverModel.serverId.value.text.trim();
-    final password = serverModel.serverPasswd.value.text.trim();
-    final hasOneTimePassword = serverModel.approveMode != 'click' &&
-        serverModel.verificationMethod != kUsePermanentPassword;
-    final message = 'HelpFix Support Request\n'
-        'Device ID: $deviceId\n'
-        'One-Time Password: $password';
     return PaddingCard(
       title: 'HelpFix Live Support',
       titleIcon: const Icon(Icons.support_agent, color: MyTheme.accent),
@@ -248,92 +237,15 @@ class HelpFixLiveSupportCard extends StatelessWidget {
         children: [
           const Text('1. Enable Touch Control'),
           const Text('2. Start Screen Sharing'),
-          const Text('3. Choose a support app and tap Send'),
+          const Text('3. Ask your technician to connect'),
           const SizedBox(height: 12),
           const Text(
-            'Your ID and temporary password are hidden here. Choosing a '
-            'support app opens a prefilled message to the technician; review '
-            'it and tap Send in that app.',
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              icon: const Icon(Icons.send),
-              label: const Text('Send via Telegram'),
-              onPressed: () => _sendSupportRequest(
-                context,
-                deviceId: deviceId,
-                password: password,
-                hasOneTimePassword: hasOneTimePassword,
-                message: message,
-                uri: Uri.https('t.me', '/Yoel1921', {'text': message}),
-                destination: 'Telegram',
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              icon: const Icon(Icons.chat),
-              label: const Text('Send via WhatsApp'),
-              onPressed: () => _sendSupportRequest(
-                context,
-                deviceId: deviceId,
-                password: password,
-                hasOneTimePassword: hasOneTimePassword,
-                message: message,
-                uri: Uri.https('wa.me', '/447472398046', {'text': message}),
-                destination: 'WhatsApp',
-              ),
-            ),
+            'This screen does not send your device details to messaging apps. '
+            'Use a support channel you trust to arrange a connection.',
           ),
         ],
       ),
     );
-  }
-
-  Future<void> _sendSupportRequest(
-    BuildContext context, {
-    required String deviceId,
-    required String password,
-    required bool hasOneTimePassword,
-    required String message,
-    required Uri uri,
-    required String destination,
-  }) async {
-    if (deviceId.isEmpty || deviceId == translate('Generating ...')) {
-      showToast('Your Device ID is not available yet.');
-      return;
-    }
-    if (!hasOneTimePassword ||
-        password.isEmpty ||
-        password == translate('Generating ...')) {
-      showToast(
-        'Your one-time password is not available yet. Please wait and try again.',
-      );
-      return;
-    }
-
-    await Clipboard.setData(ClipboardData(text: message));
-    if (!context.mounted) return;
-    bool launched;
-    try {
-      launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } on PlatformException {
-      launched = false;
-    }
-    if (!launched && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            '$destination could not be opened. The support message is copied '
-            'to your clipboard; paste it into $destination and send it.',
-          ),
-        ),
-      );
-    }
   }
 }
 
