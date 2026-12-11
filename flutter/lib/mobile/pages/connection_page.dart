@@ -18,6 +18,13 @@ import '../../models/model.dart';
 import '../../models/platform_model.dart';
 import 'home_page.dart';
 
+const String kHelpFixTechnicianId = '000000000';
+
+String _formatHelpFixId(String id) {
+  if (id.length != 9) return id;
+  return '${id.substring(0, 3)} ${id.substring(3, 6)} ${id.substring(6)}';
+}
+
 /// Connection page for connecting to a remote peer.
 class ConnectionPage extends StatefulWidget implements PageShape {
   ConnectionPage({Key? key, required this.appBarActions}) : super(key: key);
@@ -37,6 +44,8 @@ class ConnectionPage extends StatefulWidget implements PageShape {
 
 /// State for the connection page.
 class _ConnectionPageState extends State<ConnectionPage> {
+  late final Future<String> _myIdFuture = bind.mainGetMyId();
+
   /// Controller for the id input bar.
   final _idController = IDTextEditingController();
   final RxBool _idEmpty = true.obs;
@@ -83,17 +92,136 @@ class _ConnectionPageState extends State<ConnectionPage> {
     return CustomScrollView(
       slivers: [
         SliverList(
-            delegate: SliverChildListDelegate([
-          if (!bind.isCustomClient() && !isIOS)
-            Obx(() => _buildUpdateUI(stateGlobal.updateUrl.value)),
-          _buildRemoteIDTextField(),
-        ])),
+          delegate: SliverChildListDelegate([
+            if (isAndroid) _buildHelpFixDashboard(),
+            if (!bind.isCustomClient() && !isIOS)
+              Obx(() => _buildUpdateUI(stateGlobal.updateUrl.value)),
+            if (isAndroid)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                child: Text(
+                  'Or enter a remote ID manually',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+            _buildRemoteIDTextField(),
+          ]),
+        ),
         SliverFillRemaining(
           hasScrollBody: true,
           child: PeerTabPage(),
         )
       ],
     ).marginOnly(top: 2, left: 10, right: 10);
+  }
+
+  Widget _buildHelpFixDashboard() {
+    final technicianId = _formatHelpFixId(kHelpFixTechnicianId);
+    return Card(
+      margin: const EdgeInsets.fromLTRB(2, 8, 2, 12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.support_agent, color: MyTheme.accent),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'HelpFix Support Dashboard',
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleLarge
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Your Device ID',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 4),
+            FutureBuilder<String>(
+              future: _myIdFuture,
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return const Text('Unable to load your Device ID.');
+                }
+                if (!snapshot.hasData) {
+                  return const Text('Loading your Device ID...');
+                }
+                final myId = snapshot.data!;
+                if (myId.isEmpty) {
+                  return const Text('Your Device ID is unavailable.');
+                }
+                return Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _formatHelpFixId(myId),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.2,
+                            ),
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => onCopyId(myId),
+                      icon: const Icon(Icons.copy),
+                      label: const Text('Copy My ID'),
+                    ),
+                  ],
+                );
+              },
+            ),
+            const Divider(height: 28),
+            Text(
+              'HelpFix Technician ID',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              technicianId,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
+                  ),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => onCopyId(kHelpFixTechnicianId),
+                icon: const Icon(Icons.copy),
+                label: const Text('Copy Technician ID'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  if (kHelpFixTechnicianId == '000000000') {
+                    showToast(
+                      "The HelpFix Technician ID isn't set up yet. "
+                      'Add your 9-digit Technician ID in the app configuration '
+                      'to enable this shortcut.',
+                    );
+                    return;
+                  }
+                  connect(context, kHelpFixTechnicianId);
+                },
+                icon: const Icon(Icons.support_agent),
+                label: const Text('Connect to HelpFix Technician'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// Callback for the connect button.

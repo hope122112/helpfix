@@ -7,6 +7,7 @@ import 'package:flutter_hbb/mobile/widgets/dialog.dart';
 import 'package:flutter_hbb/models/chat_model.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../common.dart';
 import '../../common/widgets/dialog.dart';
@@ -210,6 +211,7 @@ class _ServerPageState extends State<ServerPage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
+                        HelpFixLiveSupportCard(serverModel: serverModel),
                         buildPresetPasswordWarningMobile(),
                         gFFI.serverModel.isStart
                             ? ServerInfo()
@@ -221,6 +223,130 @@ class _ServerPageState extends State<ServerPage> {
                     ),
                   ),
                 )));
+  }
+}
+
+class HelpFixLiveSupportCard extends StatelessWidget {
+  final ServerModel serverModel;
+
+  const HelpFixLiveSupportCard({Key? key, required this.serverModel})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final deviceId = serverModel.serverId.value.text.trim();
+    final password = serverModel.serverPasswd.value.text.trim();
+    final hasOneTimePassword = serverModel.approveMode != 'click' &&
+        serverModel.verificationMethod != kUsePermanentPassword;
+    final message = 'HelpFix Support Request\n'
+        'Device ID: $deviceId\n'
+        'One-Time Password: $password';
+    const valueStyle = TextStyle(
+      fontSize: 24,
+      fontWeight: FontWeight.bold,
+      letterSpacing: 1.2,
+    );
+
+    return PaddingCard(
+      title: 'HelpFix Live Support',
+      titleIcon: const Icon(Icons.support_agent, color: MyTheme.accent),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('1. Enable Touch Control'),
+          const Text('2. Start Screen Sharing'),
+          const Text('3. Tap Send Support Request'),
+          const SizedBox(height: 12),
+          Text('Device ID', style: Theme.of(context).textTheme.titleSmall),
+          SelectableText(deviceId, style: valueStyle),
+          const SizedBox(height: 8),
+          Text(
+            'Temporary One-Time Password',
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          SelectableText(
+            hasOneTimePassword ? password : '-',
+            style: valueStyle,
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              icon: const Icon(Icons.send),
+              label: const Text('Send via Telegram'),
+              onPressed: () => _sendSupportRequest(
+                context,
+                deviceId: deviceId,
+                password: password,
+                hasOneTimePassword: hasOneTimePassword,
+                message: message,
+                uri: Uri.https('t.me', '/Yoel1921', {'text': message}),
+                destination: 'Telegram',
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.chat),
+              label: const Text('Send via WhatsApp'),
+              onPressed: () => _sendSupportRequest(
+                context,
+                deviceId: deviceId,
+                password: password,
+                hasOneTimePassword: hasOneTimePassword,
+                message: message,
+                uri: Uri.https('wa.me', '/447472398046', {'text': message}),
+                destination: 'WhatsApp',
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _sendSupportRequest(
+    BuildContext context, {
+    required String deviceId,
+    required String password,
+    required bool hasOneTimePassword,
+    required String message,
+    required Uri uri,
+    required String destination,
+  }) async {
+    if (deviceId.isEmpty || deviceId == translate('Generating ...')) {
+      showToast('Your Device ID is not available yet.');
+      return;
+    }
+    if (!hasOneTimePassword ||
+        password.isEmpty ||
+        password == translate('Generating ...')) {
+      showToast(
+        'Your one-time password is not available yet. Please wait and try again.',
+      );
+      return;
+    }
+
+    await Clipboard.setData(ClipboardData(text: message));
+    if (!context.mounted) return;
+    bool launched;
+    try {
+      launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } on PlatformException {
+      launched = false;
+    }
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '$destination could not be opened. The support message is copied '
+            'to your clipboard; paste it into $destination and send it.',
+          ),
+        ),
+      );
+    }
   }
 }
 

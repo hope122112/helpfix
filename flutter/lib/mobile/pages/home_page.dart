@@ -47,6 +47,9 @@ class HomePageState extends State<HomePage> {
 
   void initPages() {
     _pages.clear();
+    if (isAndroid && !bind.isOutgoingOnly()) {
+      _pages.add(ServerPage());
+    }
     if (!bind.isIncomingOnly()) {
       _pages.add(ConnectionPage(
         appBarActions: [],
@@ -54,7 +57,7 @@ class HomePageState extends State<HomePage> {
     }
     if (isAndroid && !bind.isOutgoingOnly()) {
       _chatPageTabIndex = _pages.length;
-      _pages.addAll([ChatPage(type: ChatPageType.mobileMain), ServerPage()]);
+      _pages.add(ChatPage(type: ChatPageType.mobileMain));
     }
     _pages.add(SettingsPage());
   }
@@ -150,7 +153,7 @@ class HomePageState extends State<HomePage> {
         ],
       );
     }
-    return Text(bind.mainGetAppNameSync());
+    return Text(isAndroid ? 'HelpFix' : bind.mainGetAppNameSync());
   }
 }
 
