@@ -213,9 +213,8 @@ class _ServerPageState extends State<ServerPage> {
                       children: [
                         HelpFixLiveSupportCard(serverModel: serverModel),
                         buildPresetPasswordWarningMobile(),
-                        gFFI.serverModel.isStart
-                            ? ServerInfo()
-                            : ServiceNotRunningNotification(),
+                        if (!gFFI.serverModel.isStart)
+                          ServiceNotRunningNotification(),
                         const ConnectionManager(),
                         const PermissionChecker(),
                         SizedBox.fromSize(size: const Size(0, 15.0)),
