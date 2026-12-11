@@ -241,12 +241,6 @@ class HelpFixLiveSupportCard extends StatelessWidget {
     final message = 'HelpFix Support Request\n'
         'Device ID: $deviceId\n'
         'One-Time Password: $password';
-    const valueStyle = TextStyle(
-      fontSize: 24,
-      fontWeight: FontWeight.bold,
-      letterSpacing: 1.2,
-    );
-
     return PaddingCard(
       title: 'HelpFix Live Support',
       titleIcon: const Icon(Icons.support_agent, color: MyTheme.accent),
@@ -255,18 +249,12 @@ class HelpFixLiveSupportCard extends StatelessWidget {
         children: [
           const Text('1. Enable Touch Control'),
           const Text('2. Start Screen Sharing'),
-          const Text('3. Tap Send Support Request'),
+          const Text('3. Choose a support app and tap Send'),
           const SizedBox(height: 12),
-          Text('Device ID', style: Theme.of(context).textTheme.titleSmall),
-          SelectableText(deviceId, style: valueStyle),
-          const SizedBox(height: 8),
-          Text(
-            'Temporary One-Time Password',
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-          SelectableText(
-            hasOneTimePassword ? password : '-',
-            style: valueStyle,
+          const Text(
+            'Your ID and temporary password are hidden here. Choosing a '
+            'support app opens a prefilled message to the technician; review '
+            'it and tap Send in that app.',
           ),
           const SizedBox(height: 12),
           SizedBox(
