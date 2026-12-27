@@ -297,11 +297,6 @@ class ServiceNotRunningNotification extends StatelessWidget {
               'our team guide you every step of the way.',
               style: TextStyle(fontSize: 12, color: MyTheme.darkGray),
             ).marginOnly(bottom: 8),
-            const Text(
-              'While support is running, screen-sharing requests are accepted '
-              'automatically. Stop the service to block new connections.',
-              style: TextStyle(fontSize: 11, color: MyTheme.darkGray),
-            ).marginOnly(bottom: 8),
             ElevatedButton.icon(
                 icon: const Icon(Icons.play_arrow),
                 onPressed: serverModel.toggleService,
