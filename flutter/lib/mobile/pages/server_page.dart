@@ -470,11 +470,6 @@ class _PermissionCheckerState extends State<PermissionChecker> {
                 serverModel.mediaOk,
                 serverModel.toggleService),
           PermissionRow(
-            translate("Input Control"),
-            serverModel.inputOk,
-            serverModel.toggleInput,
-          ),
-          PermissionRow(
             translate("Transfer file"),
             serverModel.fileOk,
             serverModel.toggleFile,

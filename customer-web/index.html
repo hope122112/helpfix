@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123a66">
+  <title>HelpFix screen support</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">H</div>
+      <div>
+        <p class="eyebrow">HelpFix</p>
+        <h1>Screen support</h1>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="support-title">
+      <p class="eyebrow">View-only support</p>
+      <h2 id="support-title">Share your screen with a technician</h2>
+      <p class="intro">You choose when to share and can stop at any time. The technician can view your screen but cannot control your device.</p>
+
+      <label for="display-name">Your name</label>
+      <input id="display-name" maxlength="60" autocomplete="name" placeholder="Name shown in the support room">
+
+      <div class="actions">
+        <button id="start-button" class="primary" type="button">Start screen support</button>
+        <button id="share-button" class="secondary" type="button" hidden>Share invite with technician</button>
+      </div>
+
+      <p id="status" class="status" role="status" aria-live="polite">Your browser will ask you to choose a screen or window before sharing.</p>
+      <div id="meeting" class="meeting" aria-label="Support room"></div>
+    </section>
+
+    <section id="mobile-note" class="note" hidden>
+      <h2>Use the HelpFix Android app to share your phone screen</h2>
+      <p>Android browsers do not provide the screen-capture feature this web page needs. The HelpFix app uses Android’s screen-sharing prompt instead.</p>
+      <a href="https://github.com/hope122112/helpfix/actions/workflows/build-helpfix-apk.yml" target="_blank" rel="noreferrer">Open HelpFix APK downloads</a>
+    </section>
+
+    <footer>
+      <a href="https://swiftshop-ten.vercel.app/" target="_blank" rel="noreferrer">Visit SwiftShop</a>
+    </footer>
+  </main>
+  <script src="app.js" defer></script>
+</body>
+</html>

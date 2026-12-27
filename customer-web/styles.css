@@ -1,0 +1,93 @@
+:root {
+  color-scheme: light;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #172b42;
+  background: #f3f7fb;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+.page {
+  width: min(100% - 32px, 720px);
+  margin: 32px auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 24px;
+}
+
+.brand-mark {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 14px;
+  background: #123a66;
+  color: white;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+h1, h2, p { margin-top: 0; }
+h1 { margin-bottom: 0; font-size: 25px; }
+h2 { margin-bottom: 12px; font-size: 24px; line-height: 1.25; }
+
+.eyebrow {
+  margin-bottom: 5px;
+  color: #416a91;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.card, .note {
+  padding: clamp(20px, 5vw, 36px);
+  border: 1px solid #d8e3ee;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 12px 32px #153a5c12;
+}
+
+.intro { color: #4c5d6d; line-height: 1.55; }
+label { display: block; margin: 22px 0 8px; font-weight: 700; }
+input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #aabccd;
+  border-radius: 10px;
+  font: inherit;
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+button, .note a {
+  min-height: 48px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary { background: #155a9b; color: white; }
+.primary:disabled { opacity: .65; cursor: wait; }
+.secondary, .note a { display: inline-flex; align-items: center; background: #e8f1fa; color: #123a66; }
+.status { margin: 18px 0 0; color: #4c5d6d; line-height: 1.5; }
+.meeting { min-height: 0; margin-top: 16px; overflow: hidden; border-radius: 12px; }
+.meeting iframe { width: 100%; height: min(70vh, 640px); border: 0; }
+.note { margin-top: 18px; }
+.note p { color: #4c5d6d; line-height: 1.5; }
+footer { padding: 22px 4px; text-align: center; }
+footer a { color: #155a9b; font-weight: 700; }
+
+@media (max-width: 520px) {
+  .page { margin-top: 20px; }
+  .actions > button { width: 100%; }
+}

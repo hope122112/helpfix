@@ -440,6 +440,10 @@ class ServerModel with ChangeNotifier {
 
   /// Start the screen sharing service.
   Future<void> startService() async {
+    if (isAndroid) {
+      bind.mainSetOption(key: kOptionEnableKeyboard, value: 'N');
+      parent.target?.invokeMethod("stop_input");
+    }
     _isStart = true;
     notifyListeners();
     parent.target?.ffiModel.updateEventListener(parent.target!.sessionId, "");
@@ -481,6 +485,14 @@ class ServerModel with ChangeNotifier {
         }
         break;
       case "input":
+        if (isAndroid) {
+          if (value) {
+            bind.mainSetOption(key: kOptionEnableKeyboard, value: 'N');
+            parent.target?.invokeMethod("stop_input");
+          }
+          _inputOk = false;
+          break;
+        }
         if (_inputOk != value) {
           bind.mainSetOption(
               key: kOptionEnableKeyboard,
