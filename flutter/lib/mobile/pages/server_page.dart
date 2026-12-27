@@ -13,7 +13,6 @@ import '../../common/widgets/dialog.dart';
 import '../../consts.dart';
 import '../../models/platform_model.dart';
 import '../../models/server_model.dart';
-import '../../utils/android_documents.dart';
 import 'home_page.dart';
 
 class ServerPage extends StatefulWidget implements PageShape {
@@ -235,13 +234,9 @@ class HelpFixLiveSupportCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('1. Enable Touch Control'),
-          const Text('2. Start Screen Sharing'),
-          const Text('3. Ask your technician to connect'),
-          const SizedBox(height: 12),
           const Text(
-            'This screen does not send your device details to messaging apps. '
-            'Use a support channel you trust to arrange a connection.',
+            'Share your screen with a technician. '
+            'You can stop sharing at any time.',
           ),
         ],
       ),
@@ -399,58 +394,11 @@ class PermissionChecker extends StatefulWidget {
 }
 
 class _PermissionCheckerState extends State<PermissionChecker> {
-  static const _folderOptionIndent = 16.0;
-
-  Future<void> _selectFolder() async {
-    try {
-      final workspace = await gFFI.dialogManager.show<bool>(
-          (_, close, __) => CustomAlertDialog(
-                title: Text(translate('Change Path')),
-                content: Column(mainAxisSize: MainAxisSize.min, children: [
-                  ListTile(
-                    title: Text(translate('RustDesk storage')),
-                    onTap: () => close(true),
-                  ),
-                  ListTile(
-                    title: Text('${translate('Other folders')}…'),
-                    onTap: () => close(false),
-                  ),
-                ]),
-              ),
-          backDismiss: true,
-          clickMaskDismiss: true);
-      if (workspace == null) return;
-      if (workspace) {
-        showToast(await AndroidDocuments.workspace(share: true));
-        await bind.setLocalFlutterOption(
-            k: 'android-file-transfer-folder-setup', v: 'Y');
-        return;
-      }
-      final selected = await AndroidDocuments.selectFolder(share: true);
-      if (selected != null) {
-        await bind.setLocalFlutterOption(
-            k: 'android-file-transfer-folder-setup', v: 'Y');
-        showToast(AndroidDocuments.displayPath(selected['path'] as String));
-      }
-    } catch (error) {
-      showToast(error.toString());
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final serverModel = Provider.of<ServerModel>(context);
-    final hasAudioPermission = androidVersion >= 30;
     final hideStopService = isAndroid &&
         bind.mainGetBuildinOption(key: kOptionHideStopService) == 'Y';
-    final allowPermChangeInAcceptWindow = option2bool(
-        kOptionEnablePermChangeInAcceptWindow,
-        bind.mainGetBuildinOption(
-          key: kOptionEnablePermChangeInAcceptWindow,
-        ));
-    final permissionChangeLocked = isAndroid &&
-        serverModel.clients.any((c) => !c.disconnected) &&
-        !allowPermChangeInAcceptWindow;
     return PaddingCard(
         title: translate("Permissions"),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -469,43 +417,6 @@ class _PermissionCheckerState extends State<PermissionChecker> {
                 translate("Screen Capture"),
                 serverModel.mediaOk,
                 serverModel.toggleService),
-          PermissionRow(
-            translate("Transfer file"),
-            serverModel.fileOk,
-            serverModel.toggleFile,
-            enabled: !permissionChangeLocked,
-          ),
-          if (isAndroid &&
-              !bind.isDisableSettings() &&
-              !bind.isOutgoingOnly() &&
-              bind.mainGetBuildinOption(key: kOptionHideSecuritySetting) != 'Y')
-            ListTile(
-              dense: true,
-              contentPadding:
-                  const EdgeInsetsDirectional.only(start: _folderOptionIndent),
-              title: Text(translate('Change Path')),
-              trailing: const Icon(Icons.chevron_right),
-              enabled: !permissionChangeLocked,
-              onTap: _selectFolder,
-            ),
-          hasAudioPermission
-              ? PermissionRow(translate("Audio Capture"), serverModel.audioOk,
-                  serverModel.toggleAudio,
-                  enabled: !permissionChangeLocked)
-              : Row(children: [
-                  Icon(Icons.info_outline).marginOnly(right: 15),
-                  Expanded(
-                      child: Text(
-                    translate("android_version_audio_tip"),
-                    style: const TextStyle(color: MyTheme.darkGray),
-                  ))
-                ]),
-          PermissionRow(
-            translate("Enable clipboard"),
-            serverModel.clipboardOk,
-            serverModel.toggleClipboard,
-            enabled: !permissionChangeLocked,
-          ),
         ]));
   }
 }

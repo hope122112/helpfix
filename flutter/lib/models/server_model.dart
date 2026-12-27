@@ -441,7 +441,14 @@ class ServerModel with ChangeNotifier {
   /// Start the screen sharing service.
   Future<void> startService() async {
     if (isAndroid) {
-      bind.mainSetOption(key: kOptionEnableKeyboard, value: 'N');
+      await bind.mainSetOption(key: kOptionEnableKeyboard, value: 'N');
+      await bind.mainSetOption(key: kOptionEnableFileTransfer, value: 'N');
+      await bind.mainSetOption(key: kOptionEnableClipboard, value: 'N');
+      await bind.mainSetOption(key: kOptionEnableAudio, value: 'N');
+      _inputOk = false;
+      _fileOk = false;
+      _clipboardOk = false;
+      _audioOk = false;
       parent.target?.invokeMethod("stop_input");
     }
     _isStart = true;
