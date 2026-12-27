@@ -6,7 +6,7 @@ import 'package:flutter_hbb/mobile/pages/home_page.dart';
 
 class TikTokFeedPage extends StatelessWidget implements PageShape {
   @override
-  final title = 'TikTok';
+  final title = 'Feed';
 
   @override
   final icon = const Icon(Icons.play_circle_outline);
