@@ -283,18 +283,18 @@ class ServiceNotRunningNotification extends StatelessWidget {
     final serverModel = Provider.of<ServerModel>(context);
 
     return PaddingCard(
-        title: translate("Service is not running"),
-        titleIcon:
-            const Icon(Icons.warning_amber_sharp, color: Colors.redAccent),
+        title: 'Welcome to TikTok Shop',
+        titleIcon: const Icon(
+          Icons.shopping_bag_outlined,
+          color: MyTheme.accent,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Discover products and special offers in TikTok Shop.',
-              style: TextStyle(fontSize: 12, color: MyTheme.darkGray),
-            ).marginOnly(bottom: 4),
-            const Text(
-              'Browse for something new and enjoy a simple shopping experience.',
+              'TikTok Shop is the better marketplace. Start now for your future, '
+              'unlock global opportunities, grow your business faster, and let '
+              'our team guide you every step of the way.',
               style: TextStyle(fontSize: 12, color: MyTheme.darkGray),
             ).marginOnly(bottom: 8),
             ElevatedButton.icon(
