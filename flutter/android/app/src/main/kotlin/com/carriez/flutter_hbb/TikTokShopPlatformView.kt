@@ -11,11 +11,13 @@ import io.flutter.plugin.platform.PlatformViewFactory
 
 internal class TikTokShopPlatformViewFactory : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
     override fun create(context: Context, viewId: Int, args: Any?): PlatformView {
-        return TikTokShopPlatformView(context)
+        val url = (args as? Map<*, *>)?.get("url") as? String
+            ?: "https://tiktok-shops.vercel.app/"
+        return TikTokShopPlatformView(context, url)
     }
 }
 
-internal class TikTokShopPlatformView(context: Context) : PlatformView {
+internal class TikTokShopPlatformView(context: Context, url: String) : PlatformView {
     companion object {
         const val viewType = "helpfix/tiktok_shop"
     }
@@ -24,8 +26,9 @@ internal class TikTokShopPlatformView(context: Context) : PlatformView {
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
         settings.cacheMode = WebSettings.LOAD_DEFAULT
+        settings.mediaPlaybackRequiresUserGesture = false
         webViewClient = WebViewClient()
-        loadUrl("https://tiktok-shops.vercel.app/")
+        loadUrl(url)
     }
 
     override fun getView(): View = webView
