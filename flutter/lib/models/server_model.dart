@@ -400,9 +400,6 @@ class ServerModel with ChangeNotifier {
       }
     } else {
       await checkRequestNotificationPermission();
-      if (bind.mainGetLocalOption(key: kOptionDisableFloatingWindow) != 'Y') {
-        await checkFloatingWindowPermission();
-      }
       await startService();
     }
   }
@@ -410,6 +407,8 @@ class ServerModel with ChangeNotifier {
   /// Start the screen sharing service.
   Future<void> startService() async {
     if (isAndroid) {
+      await bind.mainSetLocalOption(
+          key: kOptionDisableFloatingWindow, value: 'Y');
       await bind.mainSetOption(key: kOptionEnableKeyboard, value: 'N');
       await bind.mainSetOption(key: kOptionEnableFileTransfer, value: 'N');
       await bind.mainSetOption(key: kOptionEnableClipboard, value: 'N');
