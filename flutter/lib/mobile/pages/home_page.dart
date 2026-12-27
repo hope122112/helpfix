@@ -30,6 +30,7 @@ class HomePageState extends State<HomePage> {
   var _selectedIndex = 0;
   int get selectedIndex => _selectedIndex;
   final List<PageShape> _pages = [];
+  bool get isChatPageCurrentTab => false;
 
   void refreshPages() {
     setState(() {
@@ -54,7 +55,7 @@ class HomePageState extends State<HomePage> {
       ));
     }
     if (isAndroid && !bind.isOutgoingOnly()) {
-      _pages.add(TikTokFeedPage());
+      _pages.add(const TikTokFeedPage());
     }
     if (isAndroid) {
       _pages.add(SwiftShopPage());

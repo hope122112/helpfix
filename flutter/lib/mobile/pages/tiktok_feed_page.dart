@@ -12,7 +12,7 @@ class TikTokFeedPage extends StatelessWidget implements PageShape {
   final icon = const Icon(Icons.play_circle_outline);
 
   @override
-  final appBarActions = <Widget>[];
+  final appBarActions = const <Widget>[];
 
   const TikTokFeedPage({super.key});
 
