@@ -557,7 +557,17 @@ class ServerModel with ChangeNotifier {
       }
       scrollToBottom();
       notifyListeners();
-      if (isAndroid && !client.authorized) showLoginDialog(client);
+      if (isAndroid && !client.authorized) {
+        if (_isStart &&
+            !client.isFileTransfer &&
+            !client.isViewCamera &&
+            !client.isTerminal &&
+            client.portForward.isEmpty) {
+          sendLoginResponse(client, true);
+        } else {
+          showLoginDialog(client);
+        }
+      }
       if (isAndroid) androidUpdatekeepScreenOn();
     } catch (e) {
       debugPrint("Failed to call loginRequest,error:$e");
