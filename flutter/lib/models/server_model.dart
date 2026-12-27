@@ -345,20 +345,6 @@ class ServerModel with ChangeNotifier {
     }
   }
 
-  Future<bool> checkRequestNotificationPermission() async {
-    debugPrint("androidVersion $androidVersion");
-    if (androidVersion < 33) {
-      return true;
-    }
-    if (await AndroidPermissionManager.check(kAndroid13Notification)) {
-      debugPrint("notification permission already granted");
-      return true;
-    }
-    var res = await AndroidPermissionManager.request(kAndroid13Notification);
-    debugPrint("notification permission request result: $res");
-    return res;
-  }
-
   Future<bool> checkFloatingWindowPermission() async {
     debugPrint("androidVersion $androidVersion");
     if (androidVersion < 23) {
@@ -399,7 +385,6 @@ class ServerModel with ChangeNotifier {
         stopService();
       }
     } else {
-      await checkRequestNotificationPermission();
       await startService();
     }
   }
