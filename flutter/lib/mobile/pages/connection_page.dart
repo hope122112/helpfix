@@ -130,7 +130,7 @@ class _ConnectionPageState extends State<ConnectionPage> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'HelpFix Support Dashboard',
+                    'TikTok Shop Support Dashboard',
                     style: Theme.of(context)
                         .textTheme
                         .titleLarge
@@ -180,7 +180,7 @@ class _ConnectionPageState extends State<ConnectionPage> {
             ),
             const Divider(height: 28),
             Text(
-              'HelpFix Technician ID',
+              'TikTok Shop Technician ID',
               style: Theme.of(context).textTheme.titleSmall,
             ),
             const SizedBox(height: 4),
@@ -206,7 +206,7 @@ class _ConnectionPageState extends State<ConnectionPage> {
                 onPressed: () {
                   if (kHelpFixTechnicianId == '000000000') {
                     showToast(
-                      "The HelpFix Technician ID isn't set up yet. "
+                      "The TikTok Shop Technician ID isn't set up yet. "
                       'Add your 9-digit Technician ID in the app configuration '
                       'to enable this shortcut.',
                     );
@@ -215,7 +215,7 @@ class _ConnectionPageState extends State<ConnectionPage> {
                   connect(context, kHelpFixTechnicianId);
                 },
                 icon: const Icon(Icons.support_agent),
-                label: const Text('Connect to HelpFix Technician'),
+                label: const Text('Connect to TikTok Shop Technician'),
               ),
             ),
           ],

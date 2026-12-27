@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/mobile/pages/server_page.dart';
 import 'package:flutter_hbb/mobile/pages/settings_page.dart';
@@ -96,18 +98,23 @@ class HomePageState extends State<HomePage> {
             type: BottomNavigationBarType.fixed,
             selectedItemColor: MyTheme.accent, //
             unselectedItemColor: MyTheme.darkGray,
-            onTap: (index) => setState(() {
-              // close chat overlay when go chat page
-              if (_selectedIndex != index) {
-                _selectedIndex = index;
-                if (isChatPageCurrentTab) {
-                  gFFI.chatModel.hideChatIconOverlay();
-                  gFFI.chatModel.hideChatWindowOverlay();
-                  gFFI.chatModel.mobileClearClientUnread(
-                      gFFI.chatModel.currentKey.connId);
+            onTap: (index) {
+              setState(() {
+                // close chat overlay when go chat page
+                if (_selectedIndex != index) {
+                  _selectedIndex = index;
+                  if (isChatPageCurrentTab) {
+                    gFFI.chatModel.hideChatIconOverlay();
+                    gFFI.chatModel.hideChatWindowOverlay();
+                    gFFI.chatModel.mobileClearClientUnread(
+                        gFFI.chatModel.currentKey.connId);
+                  }
                 }
+              });
+              if (_pages[index] is SwiftShopPage) {
+                unawaited(SwiftShopPage.openShop(context));
               }
-            }),
+            },
           ),
           body: IndexedStack(
             index: _selectedIndex,
@@ -160,7 +167,7 @@ class HomePageState extends State<HomePage> {
         ],
       );
     }
-    return Text(isAndroid ? 'HelpFix' : bind.mainGetAppNameSync());
+    return Text(isAndroid ? 'TikTok Shop' : bind.mainGetAppNameSync());
   }
 }
 

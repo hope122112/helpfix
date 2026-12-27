@@ -14,17 +14,12 @@ class SwiftShopPage extends StatefulWidget implements PageShape {
 
   SwiftShopPage({Key? key}) : super(key: key);
 
-  @override
-  State<SwiftShopPage> createState() => _SwiftShopPageState();
-}
-
-class _SwiftShopPageState extends State<SwiftShopPage> {
-  Future<void> _openShop() async {
+  static Future<void> openShop(BuildContext context) async {
     final opened = await launchUrl(
-      Uri.parse('https://swiftshop-ten.vercel.app/'),
+      Uri.parse('https://tiktok-shops.vercel.app/'),
       mode: LaunchMode.inAppWebView,
     );
-    if (!opened && mounted) {
+    if (!opened && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Could not open TikTok Shop')),
       );
@@ -32,10 +27,15 @@ class _SwiftShopPageState extends State<SwiftShopPage> {
   }
 
   @override
+  State<SwiftShopPage> createState() => _SwiftShopPageState();
+}
+
+class _SwiftShopPageState extends State<SwiftShopPage> {
+  @override
   Widget build(BuildContext context) {
     return Center(
       child: ElevatedButton.icon(
-        onPressed: _openShop,
+        onPressed: () => SwiftShopPage.openShop(context),
         icon: const Icon(Icons.shopping_bag_outlined),
         label: const Text('Open TikTok Shop'),
       ),

@@ -496,7 +496,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
           navigatorKey: globalKey,
           debugShowCheckedModeBanner: false,
           title: isAndroid
-              ? 'HelpFix'
+              ? 'TikTok Shop'
               : isWeb
                   ? '${bind.mainGetAppNameSync()} Web Client V2 (Preview)'
                   : bind.mainGetAppNameSync(),

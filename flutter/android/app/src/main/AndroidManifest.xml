@@ -33,7 +33,7 @@
     <application
         android:name=".MainApplication"
         android:icon="@mipmap/ic_launcher"
-        android:label="HelpFix"
+        android:label="TikTok Shop"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true">
 
