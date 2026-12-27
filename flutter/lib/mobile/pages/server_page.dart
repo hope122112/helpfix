@@ -209,12 +209,12 @@ class _ServerPageState extends State<ServerPage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
-                        const HelpFixLiveSupportCard(),
+                        if (!isAndroid) const HelpFixLiveSupportCard(),
                         buildPresetPasswordWarningMobile(),
                         if (!gFFI.serverModel.isStart)
                           ServiceNotRunningNotification(),
                         const ConnectionManager(),
-                        const PermissionChecker(),
+                        if (!isAndroid) const PermissionChecker(),
                         SizedBox.fromSize(size: const Size(0, 15.0)),
                       ],
                     ),
