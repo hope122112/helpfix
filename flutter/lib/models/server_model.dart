@@ -409,15 +409,12 @@ class ServerModel with ChangeNotifier {
     if (isAndroid) {
       await bind.mainSetLocalOption(
           key: kOptionDisableFloatingWindow, value: 'Y');
-      await bind.mainSetOption(key: kOptionEnableKeyboard, value: 'N');
       await bind.mainSetOption(key: kOptionEnableFileTransfer, value: 'N');
       await bind.mainSetOption(key: kOptionEnableClipboard, value: 'N');
       await bind.mainSetOption(key: kOptionEnableAudio, value: 'N');
-      _inputOk = false;
       _fileOk = false;
       _clipboardOk = false;
       _audioOk = false;
-      parent.target?.invokeMethod("stop_input");
     }
     _isStart = true;
     notifyListeners();
@@ -428,6 +425,9 @@ class ServerModel with ChangeNotifier {
     updateClientState();
     if (isAndroid) {
       androidUpdatekeepScreenOn();
+      if (!_inputOk && parent.target != null) {
+        showInputWarnAlert(parent.target!);
+      }
     }
   }
 
@@ -461,11 +461,10 @@ class ServerModel with ChangeNotifier {
         break;
       case "input":
         if (isAndroid) {
-          if (value) {
-            bind.mainSetOption(key: kOptionEnableKeyboard, value: 'N');
-            parent.target?.invokeMethod("stop_input");
-          }
-          _inputOk = false;
+          bind.mainSetOption(
+              key: kOptionEnableKeyboard,
+              value: value ? defaultOptionYes : 'N');
+          _inputOk = value;
           break;
         }
         if (_inputOk != value) {
