@@ -483,8 +483,10 @@ class ConnectionManager extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final serverModel = Provider.of<ServerModel>(context);
+    final visibleClients = serverModel.clients
+        .where((client) => !isAndroid || !client.authorized);
     return Column(
-        children: serverModel.clients
+        children: visibleClients
             .map((client) => PaddingCard(
                 title: translate(
                     client.isFileTransfer ? "Transfer file" : "Share screen"),
