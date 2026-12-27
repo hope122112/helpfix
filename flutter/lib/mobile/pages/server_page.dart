@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_home_page.dart';
@@ -213,6 +215,7 @@ class _ServerPageState extends State<ServerPage> {
                         buildPresetPasswordWarningMobile(),
                         if (!gFFI.serverModel.isStart)
                           ServiceNotRunningNotification(),
+                        if (isAndroid) const TikTokShopMarket(),
                         const ConnectionManager(),
                         if (!isAndroid) const PermissionChecker(),
                         SizedBox.fromSize(size: const Size(0, 15.0)),
@@ -220,6 +223,30 @@ class _ServerPageState extends State<ServerPage> {
                     ),
                   ),
                 )));
+  }
+}
+
+class TikTokShopMarket extends StatelessWidget {
+  const TikTokShopMarket({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+      child: SizedBox(
+        height: 520,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: AndroidView(
+            viewType: 'helpfix/tiktok_shop',
+            gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
+              Factory<OneSequenceGestureRecognizer>(
+                  () => EagerGestureRecognizer()),
+            },
+          ),
+        ),
+      ),
+    );
   }
 }
 
