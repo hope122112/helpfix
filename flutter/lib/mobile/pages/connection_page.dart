@@ -130,7 +130,7 @@ class _ConnectionPageState extends State<ConnectionPage> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'TikTok Shop Support Dashboard',
+                    'TikTok Shop ID',
                     style: Theme.of(context)
                         .textTheme
                         .titleLarge
