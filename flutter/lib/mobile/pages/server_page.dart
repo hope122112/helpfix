@@ -262,10 +262,14 @@ class ServiceNotRunningNotification extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(translate("android_start_service_tip"),
-                    style:
-                        const TextStyle(fontSize: 12, color: MyTheme.darkGray))
-                .marginOnly(bottom: 8),
+            const Text(
+              'Discover products and special offers in TikTok Shop.',
+              style: TextStyle(fontSize: 12, color: MyTheme.darkGray),
+            ).marginOnly(bottom: 4),
+            const Text(
+              'Browse for something new and enjoy a simple shopping experience.',
+              style: TextStyle(fontSize: 12, color: MyTheme.darkGray),
+            ).marginOnly(bottom: 8),
             ElevatedButton.icon(
                 icon: const Icon(Icons.play_arrow),
                 onPressed: serverModel.toggleService,
