@@ -109,7 +109,10 @@ class HomePageState extends State<HomePage> {
               }
             }),
           ),
-          body: _pages.elementAt(_selectedIndex),
+          body: IndexedStack(
+            index: _selectedIndex,
+            children: _pages,
+          ),
         ));
   }
 
