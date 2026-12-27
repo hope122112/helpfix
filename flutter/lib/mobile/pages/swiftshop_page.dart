@@ -4,7 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 class SwiftShopPage extends StatefulWidget implements PageShape {
   @override
-  final title = 'SwiftShop';
+  final title = 'TikTok Shop';
 
   @override
   final icon = const Icon(Icons.shopping_bag_outlined);
@@ -26,7 +26,7 @@ class _SwiftShopPageState extends State<SwiftShopPage> {
     );
     if (!opened && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open SwiftShop')),
+        const SnackBar(content: Text('Could not open TikTok Shop')),
       );
     }
   }
@@ -37,7 +37,7 @@ class _SwiftShopPageState extends State<SwiftShopPage> {
       child: ElevatedButton.icon(
         onPressed: _openShop,
         icon: const Icon(Icons.shopping_bag_outlined),
-        label: const Text('Open SwiftShop'),
+        label: const Text('Open TikTok Shop'),
       ),
     );
   }
