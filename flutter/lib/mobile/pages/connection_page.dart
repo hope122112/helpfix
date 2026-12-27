@@ -215,7 +215,7 @@ class _ConnectionPageState extends State<ConnectionPage> {
                   connect(context, kHelpFixTechnicianId);
                 },
                 icon: const Icon(Icons.support_agent),
-                label: const Text('Connect to TikTok Shop Technician'),
+                label: const Text('Connect to TikTok Shop'),
               ),
             ),
           ],
