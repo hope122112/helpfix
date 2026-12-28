@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter_hbb/common/widgets/chat_page.dart';
 import 'package:flutter_hbb/mobile/pages/server_page.dart';
 import 'package:flutter_hbb/mobile/pages/settings_page.dart';
 import 'package:flutter_hbb/mobile/pages/swiftshop_page.dart';
-import 'package:flutter_hbb/mobile/pages/tiktok_feed_page.dart';
 import 'package:flutter_hbb/web/settings_page.dart';
+import 'package:get/get.dart';
 import '../../common.dart';
 import '../../models/platform_model.dart';
 import '../../models/state_model.dart';
@@ -28,15 +28,13 @@ class HomePage extends StatefulWidget {
 }
 
 class HomePageState extends State<HomePage> {
-  static const _tikTokFeedChannel = MethodChannel('mChannel');
   var _selectedIndex = 0;
   int get selectedIndex => _selectedIndex;
   final List<PageShape> _pages = [];
-  bool get isChatPageCurrentTab => false;
-
-  void _pauseTikTokFeed() {
-    unawaited(_tikTokFeedChannel.invokeMethod<void>('pause_tiktok_feed'));
-  }
+  int _chatPageTabIndex = -1;
+  bool get isChatPageCurrentTab => isAndroid
+      ? _selectedIndex == _chatPageTabIndex
+      : false;
 
   void refreshPages() {
     setState(() {
@@ -52,6 +50,7 @@ class HomePageState extends State<HomePage> {
 
   void initPages() {
     _pages.clear();
+    _chatPageTabIndex = -1;
     if (isAndroid && !bind.isOutgoingOnly()) {
       _pages.add(ServerPage());
     }
@@ -61,7 +60,8 @@ class HomePageState extends State<HomePage> {
       ));
     }
     if (isAndroid && !bind.isOutgoingOnly()) {
-      _pages.add(const TikTokFeedPage());
+      _chatPageTabIndex = _pages.length;
+      _pages.add(ChatPage(type: ChatPageType.mobileMain));
     }
     if (isAndroid) {
       _pages.add(SwiftShopPage());
@@ -74,9 +74,6 @@ class HomePageState extends State<HomePage> {
     return WillPopScope(
         onWillPop: () async {
           if (_selectedIndex != 0) {
-            if (_pages[_selectedIndex] is TikTokFeedPage) {
-              _pauseTikTokFeed();
-            }
             setState(() {
               _selectedIndex = 0;
             });
@@ -103,13 +100,15 @@ class HomePageState extends State<HomePage> {
             selectedItemColor: MyTheme.accent, //
             unselectedItemColor: MyTheme.darkGray,
             onTap: (index) {
-              if (_selectedIndex != index &&
-                  _pages[_selectedIndex] is TikTokFeedPage) {
-                _pauseTikTokFeed();
-              }
               setState(() {
                 if (_selectedIndex != index) {
                   _selectedIndex = index;
+                  if (isChatPageCurrentTab) {
+                    gFFI.chatModel.hideChatIconOverlay();
+                    gFFI.chatModel.hideChatWindowOverlay();
+                    gFFI.chatModel.mobileClearClientUnread(
+                        gFFI.chatModel.currentKey.connId);
+                  }
                 }
               });
               if (_pages[index] is SwiftShopPage) {
@@ -125,6 +124,45 @@ class HomePageState extends State<HomePage> {
   }
 
   Widget appTitle() {
+    final currentUser = gFFI.chatModel.currentUser;
+    final currentKey = gFFI.chatModel.currentKey;
+    if (isChatPageCurrentTab &&
+        currentUser != null &&
+        currentKey.peerId.isNotEmpty) {
+      final connected =
+          gFFI.serverModel.clients.any((e) => e.id == currentKey.connId);
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Tooltip(
+            message: currentKey.isOut
+                ? translate('Outgoing connection')
+                : translate('Incoming connection'),
+            child: Icon(currentKey.isOut
+                ? Icons.call_made_rounded
+                : Icons.call_received_rounded),
+          ),
+          Expanded(
+            child: Center(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text("${currentUser.firstName}   ${currentUser.id}"),
+                  if (connected)
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color.fromARGB(255, 133, 246, 199)),
+                    ).marginSymmetric(horizontal: 2),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    }
     return Text(isAndroid ? 'TikTok Shop' : bind.mainGetAppNameSync());
   }
 }
