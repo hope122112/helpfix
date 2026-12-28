@@ -115,6 +115,11 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onPause() {
+        TikTokShopPlatformView.pauseMedia()
+        super.onPause()
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN &&
             KeyEvent.isModifierKey(event.keyCode) && currentFocus == null) {
@@ -320,6 +325,10 @@ class MainActivity : FlutterActivity() {
                     } ?: let {
                         result.success(false)
                     }
+                }
+                "pause_tiktok_feed" -> {
+                    TikTokShopPlatformView.pauseMedia()
+                    result.success(null)
                 }
                 "check_permission" -> {
                     if (call.arguments is String) {

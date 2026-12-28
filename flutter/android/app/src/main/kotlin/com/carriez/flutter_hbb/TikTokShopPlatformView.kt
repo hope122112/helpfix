@@ -10,6 +10,7 @@ import android.webkit.WebViewClient
 import io.flutter.plugin.common.StandardMessageCodec
 import io.flutter.plugin.platform.PlatformView
 import io.flutter.plugin.platform.PlatformViewFactory
+import java.lang.ref.WeakReference
 
 internal class TikTokShopPlatformViewFactory : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
     override fun create(context: Context, viewId: Int, args: Any?): PlatformView {
@@ -22,6 +23,14 @@ internal class TikTokShopPlatformViewFactory : PlatformViewFactory(StandardMessa
 internal class TikTokShopPlatformView(context: Context, url: String) : PlatformView {
     companion object {
         const val viewType = "helpfix/tiktok_shop"
+        private var feedWebView: WeakReference<WebView>? = null
+
+        fun pauseMedia() {
+            feedWebView?.get()?.evaluateJavascript(
+                "document.querySelectorAll('video, audio').forEach(media => media.pause());",
+                null
+            )
+        }
     }
 
     private val isTikTokFeed = Uri.parse(url).host?.lowercase()?.let {
@@ -46,6 +55,10 @@ internal class TikTokShopPlatformView(context: Context, url: String) : PlatformV
         loadUrl(url)
     }
 
+    init {
+        if (isTikTokFeed) feedWebView = WeakReference(webView)
+    }
+
     private fun handleUrlLoading(view: WebView, rawUrl: String): Boolean {
         val uri = Uri.parse(rawUrl)
         if (uri.scheme == "http" || uri.scheme == "https") return false
@@ -65,6 +78,7 @@ internal class TikTokShopPlatformView(context: Context, url: String) : PlatformV
     override fun getView(): View = webView
 
     override fun dispose() {
+        if (feedWebView?.get() === webView) feedWebView = null
         webView.stopLoading()
         webView.destroy()
     }

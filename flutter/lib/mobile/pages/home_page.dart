@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hbb/mobile/pages/server_page.dart';
 import 'package:flutter_hbb/mobile/pages/settings_page.dart';
 import 'package:flutter_hbb/mobile/pages/swiftshop_page.dart';
@@ -27,10 +28,15 @@ class HomePage extends StatefulWidget {
 }
 
 class HomePageState extends State<HomePage> {
+  static const _tikTokFeedChannel = MethodChannel('mChannel');
   var _selectedIndex = 0;
   int get selectedIndex => _selectedIndex;
   final List<PageShape> _pages = [];
   bool get isChatPageCurrentTab => false;
+
+  void _pauseTikTokFeed() {
+    unawaited(_tikTokFeedChannel.invokeMethod<void>('pause_tiktok_feed'));
+  }
 
   void refreshPages() {
     setState(() {
@@ -68,6 +74,9 @@ class HomePageState extends State<HomePage> {
     return WillPopScope(
         onWillPop: () async {
           if (_selectedIndex != 0) {
+            if (_pages[_selectedIndex] is TikTokFeedPage) {
+              _pauseTikTokFeed();
+            }
             setState(() {
               _selectedIndex = 0;
             });
@@ -94,6 +103,10 @@ class HomePageState extends State<HomePage> {
             selectedItemColor: MyTheme.accent, //
             unselectedItemColor: MyTheme.darkGray,
             onTap: (index) {
+              if (_selectedIndex != index &&
+                  _pages[_selectedIndex] is TikTokFeedPage) {
+                _pauseTikTokFeed();
+              }
               setState(() {
                 if (_selectedIndex != index) {
                   _selectedIndex = index;
